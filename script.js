@@ -114,14 +114,9 @@ serviceFilters.forEach((filter) => {
 const reviewSlides = [...document.querySelectorAll(".review-slide")];
 const reviewPosition = document.querySelector(".review-position");
 const reviewCarousel = document.querySelector(".review-carousel");
-const reviewToggle = document.querySelector(".review-toggle");
 let activeReviewIndex = 0;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-let isReviewPaused = reduceMotion.matches;
 let reviewTimer;
-
-reviewToggle.textContent = isReviewPaused ? "Play" : "Pause";
-reviewToggle.setAttribute("aria-pressed", String(isReviewPaused));
 
 const showReview = (index) => {
   activeReviewIndex = (index + reviewSlides.length) % reviewSlides.length;
@@ -143,24 +138,45 @@ const stopReviewTimer = () => {
 
 const startReviewTimer = () => {
   stopReviewTimer();
-  if (isReviewPaused || document.hidden || reviewSlides.length < 2) return;
+  if (
+    reduceMotion.matches ||
+    document.hidden ||
+    reviewCarousel.matches(":hover") ||
+    reviewCarousel.contains(document.activeElement) ||
+    reviewSlides.length < 2
+  ) return;
   reviewTimer = window.setInterval(() => {
     showReview(activeReviewIndex + 1);
   }, 7000);
 };
 
-document.querySelectorAll("[data-review-direction]").forEach((button) => {
-  button.addEventListener("click", () => {
-    showReview(activeReviewIndex + Number(button.dataset.reviewDirection));
-    startReviewTimer();
-  });
+let swipeStart;
+reviewCarousel.addEventListener("pointerdown", (event) => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  swipeStart = { x: event.clientX, y: event.clientY };
+  reviewCarousel.setPointerCapture(event.pointerId);
 });
 
-reviewToggle.addEventListener("click", () => {
-  isReviewPaused = !isReviewPaused;
-  reviewToggle.textContent = isReviewPaused ? "Play" : "Pause";
-  reviewToggle.setAttribute("aria-pressed", String(isReviewPaused));
+reviewCarousel.addEventListener("pointerup", (event) => {
+  if (!swipeStart) return;
+
+  const deltaX = event.clientX - swipeStart.x;
+  const deltaY = event.clientY - swipeStart.y;
+  swipeStart = undefined;
+
+  if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+  showReview(activeReviewIndex + (deltaX < 0 ? 1 : -1));
   startReviewTimer();
+});
+
+reviewCarousel.addEventListener("pointercancel", () => {
+  swipeStart = undefined;
+});
+
+reviewCarousel.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  showReview(activeReviewIndex + (event.key === "ArrowRight" ? 1 : -1));
 });
 
 reviewCarousel.addEventListener("mouseenter", stopReviewTimer);
@@ -170,13 +186,6 @@ reviewCarousel.addEventListener("focusout", (event) => {
   if (!reviewCarousel.contains(event.relatedTarget)) startReviewTimer();
 });
 document.addEventListener("visibilitychange", startReviewTimer);
-reduceMotion.addEventListener("change", (event) => {
-  if (event.matches) {
-    isReviewPaused = true;
-    reviewToggle.textContent = "Play";
-    reviewToggle.setAttribute("aria-pressed", "true");
-  }
-  startReviewTimer();
-});
+reduceMotion.addEventListener("change", startReviewTimer);
 
 startReviewTimer();

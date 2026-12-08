@@ -5,7 +5,6 @@
   --lime: #dce8cf;
   --line: #d7ddd0;
   --muted: #687263;
-  --messenger-blue: #0866ff;
   --shadow-soft: 0 18px 45px rgba(36, 53, 29, 0.1);
   --shadow-card: 0 10px 28px rgba(36, 53, 29, 0.07);
 }
@@ -307,59 +306,6 @@ h2 em {
   stroke-linejoin: round;
 }
 
-.button-messenger {
-  border: 1px solid var(--messenger-blue);
-  color: white;
-  background: var(--messenger-blue);
-}
-
-.button-messenger:hover {
-  background: #0757d5;
-}
-
-.button-messenger svg {
-  width: 18px;
-  height: 18px;
-}
-
-.messenger-bubble {
-  fill: white;
-}
-
-.messenger-bolt {
-  fill: var(--messenger-blue);
-}
-
-.messenger-float {
-  position: fixed;
-  z-index: 30;
-  right: 22px;
-  bottom: 22px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  border: 2px solid white;
-  border-radius: 999px;
-  background: var(--messenger-blue);
-  padding: 0 19px;
-  box-shadow: 0 6px 24px rgba(20, 42, 84, 0.3);
-  color: white;
-  font-size: 13px;
-  font-weight: 700;
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-
-.messenger-float:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 28px rgba(20, 42, 84, 0.36);
-}
-
-.messenger-float svg {
-  width: 22px;
-  height: 22px;
-}
-
 .button-primary svg {
   width: 18px;
   fill: none;
@@ -607,6 +553,26 @@ h2 em {
   display: none;
 }
 
+[data-category="interior"] {
+  --service-accent: #49663a;
+  --service-wash: #edf3e6;
+}
+
+[data-category="exterior"] {
+  --service-accent: #286b72;
+  --service-wash: #e7f2f2;
+}
+
+[data-category="paint"] {
+  --service-accent: #825416;
+  --service-wash: #fbf0d8;
+}
+
+[data-category="other"] {
+  --service-accent: #70518a;
+  --service-wash: #f1eafa;
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -617,15 +583,16 @@ h2 em {
   min-width: 0;
   padding: 24px;
   border: 1px solid var(--line);
+  border-left: 4px solid var(--service-accent);
   border-radius: 18px;
-  background: var(--paper);
+  background: linear-gradient(115deg, var(--service-wash), var(--paper) 58%);
   box-shadow: var(--shadow-card);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
 }
 
 .catalog-item:hover {
   transform: translateY(-3px);
-  border-color: #bcc9b4;
+  border-color: var(--service-accent);
   box-shadow: var(--shadow-soft);
 }
 
@@ -641,8 +608,11 @@ h2 em {
 
 .catalog-category {
   display: inline-block;
-  margin-bottom: 9px;
-  color: #49663a;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: var(--service-wash);
+  padding: 5px 9px;
+  color: var(--service-accent);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-size: 10px;
@@ -744,13 +714,13 @@ h2 em {
   padding: 26px;
   border: 1px solid #d2dacb;
   border-radius: 20px;
-  background: rgba(251, 252, 248, 0.62);
+  background: var(--paper);
   transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .why-card:hover {
   transform: translateY(-4px);
-  background: var(--paper);
+  background: #f5f7f0;
   box-shadow: var(--shadow-card);
 }
 
@@ -1228,6 +1198,17 @@ h2 em {
   padding: clamp(24px, 5vw, 42px);
   box-shadow: 0 2px 8px rgba(60, 64, 67, 0.12);
   text-align: left;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.review-carousel:active {
+  cursor: grabbing;
+}
+
+.review-carousel:focus-visible {
+  outline: 3px solid #8c5874;
+  outline-offset: 3px;
 }
 
 .review-slide[hidden] {
@@ -1316,33 +1297,13 @@ h2 em {
   font-size: 12px;
 }
 
-.review-controls {
+.review-pagination {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
+  justify-content: space-between;
   margin-top: 26px;
   border-top: 1px solid #e8eaed;
   padding-top: 16px;
-}
-
-.review-arrow {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #dadce0;
-  border-radius: 50%;
-  background: white;
-  color: #3c4043;
-  font: inherit;
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
-}
-
-.review-arrow:hover {
-  background: #f1f3f4;
-  color: #202124;
 }
 
 .review-position {
@@ -1352,21 +1313,9 @@ h2 em {
   font-size: 12px;
 }
 
-.review-toggle {
-  min-height: 40px;
-  border: 1px solid #dadce0;
-  border-radius: 999px;
-  background: white;
-  padding: 0 14px;
-  color: #3c4043;
-  font: inherit;
+.review-swipe-hint {
+  color: #70757a;
   font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.review-toggle:hover {
-  background: #f1f3f4;
 }
 
 .button-review {
@@ -1389,6 +1338,121 @@ h2 em {
   background:
     linear-gradient(135deg, rgba(220, 232, 207, 0.95), rgba(238, 241, 232, 0.9)),
     var(--lime);
+}
+
+.gift-cards {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.16) 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.12) 0 2px, transparent 3px),
+    radial-gradient(circle at 92% 78%, rgba(255, 255, 255, 0.1) 0 2px, transparent 3px),
+    linear-gradient(135deg, #7f1822 0%, #9e2a32 48%, #31583a 100%);
+  color: var(--paper);
+}
+
+.gift-card {
+  display: grid;
+  grid-template-columns: 62% 38%;
+  align-items: center;
+  gap: 48px;
+}
+
+.gift-card-copy h2 {
+  margin: 0;
+  font-size: clamp(44px, 5vw, 66px);
+  line-height: 1;
+}
+
+.gift-card-copy h2 em {
+  color: #f4dfb2;
+}
+
+.gift-card-copy > p:not(.eyebrow) {
+  max-width: 560px;
+  margin: 24px 0 0;
+  color: #fff4ee;
+  line-height: 1.65;
+}
+
+.gift-card-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  position: relative;
+  border: 1px solid rgba(244, 223, 178, 0.78);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04)),
+    rgba(69, 31, 31, 0.42);
+  padding: 28px;
+  box-shadow:
+    inset 0 0 0 7px rgba(244, 223, 178, 0.08),
+    0 18px 40px rgba(12, 20, 9, 0.22);
+}
+
+.gift-card-action::before,
+.gift-card-action::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #f4dfb2;
+  transform: rotate(45deg);
+}
+
+.gift-card-action::before {
+  top: 14px;
+  right: 14px;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 8px 0 0;
+}
+
+.gift-card-action::after {
+  bottom: 14px;
+  left: 14px;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0 0 0 8px;
+}
+
+.gift-card-tag {
+  margin-bottom: 18px;
+  color: #f4dfb2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gift-card-action strong {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.15;
+}
+
+.gift-card-action p {
+  margin: 10px 0 22px;
+  color: #dfe5d8;
+  font-size: 13px;
+}
+
+.gift-card-action .button {
+  width: 100%;
+  justify-content: center;
+  border: 1px solid #f4dfb2;
+  background: #f4dfb2;
+  color: #7f1822;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(20, 12, 8, 0.16);
+}
+
+.gift-card-action .button:hover {
+  border-color: #fff4dc;
+  background: #fff4dc;
+  color: #31583a;
 }
 
 .booking-card {
@@ -1714,6 +1778,15 @@ footer {
     grid-template-columns: 1fr;
   }
 
+  .gift-card {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .gift-card-action {
+    width: 100%;
+  }
+
   .contact-details {
     display: grid;
   }
@@ -1729,7 +1802,7 @@ footer {
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: 0.8fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 10px;
     border-top: 1px solid var(--line);
     background: rgba(251, 252, 248, 0.97);
@@ -1751,10 +1824,17 @@ footer {
     touch-action: manipulation;
   }
 
-  .mobile-actions .mobile-message {
-    border-color: var(--messenger-blue);
-    background: var(--messenger-blue);
-    color: white;
+  .mobile-actions .mobile-gift {
+    border-color: #f4dfb2;
+    background: #f4dfb2;
+    color: #7f1822;
+  }
+
+  .mobile-actions .mobile-gift:hover,
+  .mobile-actions .mobile-gift:focus-visible {
+    border-color: #fff4dc;
+    background: #fff4dc;
+    color: #31583a;
   }
 
   .mobile-actions .mobile-book {
@@ -1762,9 +1842,6 @@ footer {
     color: white;
   }
 
-  .messenger-float {
-    display: none;
-  }
 
   .footer-inner {
     grid-template-columns: 1fr;
@@ -1889,12 +1966,8 @@ footer {
     padding: 22px;
   }
 
-  .review-controls {
-    gap: 8px;
-  }
-
-  .review-toggle {
-    padding-inline: 11px;
+  .review-pagination {
+    gap: 12px;
   }
 
   .review-description {

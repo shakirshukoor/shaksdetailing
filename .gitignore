@@ -1,0 +1,19 @@
+# Documentation files from development
+*.md
+!README.md
+
+# System files
+.DS_Store
+Thumbs.db
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Temporary files
+*.tmp
+*.temp
+~*
